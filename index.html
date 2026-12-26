@@ -879,6 +879,7 @@
     #saveWarning:empty { display: none; }
   </style>
   <link rel="stylesheet" href="play.css">
+  <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
   <main>
@@ -888,6 +889,7 @@
         <span class="brand-note">小手指，慢慢找，拼出完整的故事。</span>
       </div>
       <div class="topbar-tools">
+        <button id="gameMode" class="mobile-only sound-toggle" aria-haspopup="dialog">交换 3×3</button>
         <button id="fullBtn" class="sound-toggle" type="button" aria-pressed="false">全屏</button>
         <button id="soundBtn" class="sound-toggle" type="button" aria-pressed="true">声音：开</button>
       </div>
@@ -923,12 +925,15 @@
         </div>
         <div id="board" class="board" role="group" aria-label="拼图。可以点击交换，也可以按住拖动。"></div>
         <div id="tray" role="group" aria-label="待放拼块" hidden></div>
+        <button id="pageBtn" hidden>换一组</button>
       </section>
 
       <aside class="side">
         <section class="panel core-actions" aria-label="核心操作">
           <button id="helpBtn" class="helper" type="button">提示</button>
           <button id="undoBtn" class="secondary" disabled>撤销</button>
+          <button id="peekBtn" class="mobile-only secondary" aria-label="按住看原图，松手返回">按住看图</button>
+          <button id="menuBtn" class="mobile-only" aria-haspopup="dialog">菜单</button>
           <button id="mapBtn">闯关地图</button>
           <button id="shuffleBtn" class="secondary" type="button">重玩</button>
           <button id="openLevelsBtn" class="secondary" type="button">自由选图</button>
@@ -973,6 +978,23 @@
     </div>
   </main>
 
+  <dialog id="toolsPanel" class="reference-dialog" aria-labelledby="toolsTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="toolsTitle">游戏菜单</h2><button class="dialog-close" aria-label="关闭菜单">×</button></div>
+      <div id="choices"></div>
+      <div id="menuActions"></div>
+      <details id="parentTools">
+        <summary>家长设置 · 管理图片</summary>
+        <div id="parentContent"></div>
+      </details>
+      <button id="resumeBtn" class="helper">继续拼图</button>
+    </div>
+  </dialog>
+  <dialog id="photoPanel" class="reference-dialog" aria-labelledby="levelsTitle">
+    <div class="dialog-inner">
+      <button class="dialog-close" aria-label="关闭选图">×</button>
+    </div>
+  </dialog>
   <dialog id="referenceDialog" class="reference-dialog" aria-labelledby="dialogTitle">
     <div class="dialog-inner">
       <div class="dialog-head">
@@ -1099,7 +1121,25 @@
     }
 
     function loadImage(record) {
-      return { id: record.id, name: record.name, image: URL.createObjectURL(record.blob), imported: true };
+      const blob = record.blob ?? new Blob([record.bytes], { type: record.type });
+      return { id: record.id, name: record.name, image: URL.createObjectURL(blob), imported: true };
+    }
+
+    async function storeImages(records) {
+      // Some WebKit environments cannot persist Blob objects in IndexedDB.
+      const write = items => imageTransaction("readwrite", store => items.forEach((item, i) => {
+        const request = store.put(item);
+        request.onsuccess = () => { records[i].id = request.result; };
+      }));
+      try {
+        await write(records);
+      } catch (error) {
+        if (!["UnknownError", "DataCloneError"].includes(error?.name)) throw error;
+        const buffers = await Promise.all(records.map(async ({ blob, ...item }) => ({
+          ...item, bytes: await blob.arrayBuffer(), type: blob.type
+        })));
+        await write(buffers);
+      }
     }
 
     async function loadImportedLevels() {
@@ -1117,7 +1157,7 @@
             if (!image.startsWith("data:image/")) throw new Error("旧图片格式错误");
             return { id: -(legacy.length - i), name, blob: await (await fetch(image)).blob() };
           }));
-          await imageTransaction("readwrite", store => records.forEach(record => store.put(record)));
+          await storeImages(records);
           localStorage.removeItem(IMPORT_STORAGE_KEY);
         }
       } catch {
@@ -1225,7 +1265,11 @@
     }
 
     function updateSlotGuides(targetSlot = null) {
-      slotGuides.forEach((guide, slot) => guide.classList.toggle("target", slot === targetSlot));
+      const moving = pointerSession?.tileNumber ?? trayDrag?.n;
+      slotGuides.forEach((guide, slot) => {
+        guide.classList.toggle("target", slot === targetSlot);
+        guide.classList.toggle("fits", slot === targetSlot && slot === moving);
+      });
     }
 
     const lockOption = document.getElementById("lock");
@@ -1331,7 +1375,7 @@
         if (currentImage() !== image) return;
         document.documentElement.style.setProperty("--puzzle-ratio", `${probe.naturalWidth} / ${probe.naturalHeight}`);
         document.documentElement.style.setProperty("--puzzle-ratio-num", String(probe.naturalWidth / probe.naturalHeight));
-        window.requestAnimationFrame(syncBoardSize);
+        window.requestAnimationFrame(() => { fitPhone(); syncBoardSize(); });
       };
       probe.src = image;
     }
@@ -1380,6 +1424,7 @@
           label.textContent = String(index + 1);
           button.append(image, label);
           button.addEventListener("click", () => {
+            byId("photoPanel").close();
             campaign = false;
             startLevel(index);
             board.scrollIntoView({ block: "nearest", behavior: isReducedMotion() ? "auto" : "smooth" });
@@ -1672,7 +1717,9 @@
         selectedTile = null;
         updateTileAccessibility();
         motions[pointerSession.tileNumber].dragging = true;
-        tileElements[pointerSession.tileNumber].classList.add("dragging");
+        const grabbed = tileElements[pointerSession.tileNumber];
+        grabbed.style.setProperty("--lift", event.pointerType === "touch" ? "-22px" : "0px");
+        grabbed.classList.add("dragging");
       }
 
       const now = performance.now();
@@ -1761,7 +1808,7 @@
       updateSlotGuides();
       setLevelImage();
       praiseEl.textContent = `开始${levels[currentLevel].name}，帮佩奇把图片拼好吧。`;
-      if (placing) praiseEl.textContent = "把下面的拼块放进对应的空格吧！";
+      if (placing) praiseEl.textContent = "选一块，拖到对应的空格里吧！";
       if (resume) praiseEl.textContent = completionAnnounced ? "拼好啦！可以重玩或去下一张。" : "接着上次的拼图继续吧！";
       if (campaign) praiseEl.textContent = "第 " + (currentLevel + 1) + " 关 · " + (completionAnnounced ? "已完成" : placing ? "把拼块放进空格吧！" : "交换拼块，拼出整张图吧！");
       syncBoardSize();
@@ -1892,10 +1939,7 @@
         return;
       }
       try {
-        await imageTransaction("readwrite", store => nextLevels.forEach(record => {
-          const request = store.add(record);
-          request.onsuccess = () => { record.id = request.result; };
-        }));
+        await storeImages(nextLevels);
         importedLevels.push(...nextLevels.map(loadImage));
         refreshLevels();
         const skipped = imageFiles.length - nextLevels.length;
@@ -1903,7 +1947,7 @@
         campaign = false;
         startLevel(baseLevels.length + importedStart);
       } catch {
-        importNoteEl.textContent = "图片未保存，请检查设备空间后重试。";
+        importNoteEl.textContent = "图片未保存，请检查浏览器存储权限或设备空间。";
       } finally {
         setImageBusy(false);
       }
@@ -1965,6 +2009,7 @@
       setDifficulty(size);
       campaign = false;
       startLevel(currentLevel);
+      praiseEl.textContent = `已切换到 ${SIZE}×${SIZE}，原来的进度已保留。`;
     });
     lockOption.addEventListener("change", () => {
       selectedTile = null;
@@ -1976,7 +2021,7 @@
     function setFocusMode(enabled) {
       document.body.classList.toggle("focus", enabled);
       fullBtn.setAttribute("aria-pressed", String(enabled));
-      fullBtn.textContent = enabled ? "退出全屏" : "全屏";
+      fullBtn.textContent = document.body.classList.contains("phone") ? (enabled ? "退出专注" : "专注") : (enabled ? "退出全屏" : "全屏");
       window.scrollTo(0, 0);
     }
 
@@ -2005,10 +2050,20 @@
       updateSoundButton();
       if (soundEnabled) playTone("good");
     });
-    shuffleBtn.addEventListener("click", () => startLevel(currentLevel, true));
+    shuffleBtn.addEventListener("click", () => {
+      if (!completionAnnounced && (moves || usedHint || placed.size) && !confirm("要重新打乱这张图吗？这局的进度会清空，已获得的星星会保留。")) return;
+      byId("toolsPanel").close();
+      startLevel(currentLevel, true);
+    });
     nextBtn.addEventListener("click", nextLevel);
     helpBtn.addEventListener("click", helpOneTile);
     openLevelsBtn.addEventListener("click", () => {
+      if (document.body.classList.contains("phone")) {
+        byId("toolsPanel").close();
+        byId("photoPanel").showModal();
+        levelPickerEl.querySelector(".active")?.focus();
+        return;
+      }
       levelsPanel.scrollIntoView({ behavior: isReducedMotion() ? "auto" : "smooth", block: "center" });
       window.setTimeout(() => levelPickerEl.querySelector(".active")?.focus(), isReducedMotion() ? 0 : 180);
     });
@@ -2066,11 +2121,12 @@
       else window.addEventListener("resize", syncBoardSize);
       main.inert = false;
     }
-    initialize();
+    document.addEventListener("DOMContentLoaded", initialize);
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(error => console.warn("离线缓存注册失败", error)));
     }
   </script>
+  <script src="mobile.js"></script>
 </body>
 </html>

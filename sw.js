@@ -1,9 +1,11 @@
-const CACHE_NAME = "peppa-puzzle-v20";
+const CACHE_NAME = "peppa-puzzle-v21";
 const ASSETS = [
   "./",
   "index.html",
   "play.css",
   "play.js",
+  "mobile.css",
+  "mobile.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",

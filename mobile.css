@@ -1,0 +1,281 @@
+.mobile-only, #pageBtn[hidden] { display: none; }
+.board .slot-guide.target.fits {
+  z-index: 6;
+  background: #6ff2a64d;
+  border: 4px solid #138349;
+  box-shadow: inset 0 0 0 2px #d0ffea;
+}
+.piece.carried, .tile.dragging {
+  translate: 0 var(--lift, 0px);
+  scale: 1.06;
+}
+.piece.carried { min-height: 0; }
+.phone { overflow: hidden; overscroll-behavior: none; }
+.phone .mobile-only { display: block; }
+.phone main {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  padding: max(5px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 46px 34px 24px minmax(0, 1fr) 58px;
+  grid-template-areas: "head" "counts" "message" "puzzle" "actions";
+  gap: 5px;
+  max-width: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.phone .game-layout, .phone .side { display: contents; }
+.phone .reference-panel, .phone .side > :not(.core-actions),
+.phone .brand-note, .phone .topbar .brand-note { display: none; }
+.phone .topbar {
+  grid-area: head;
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+  margin: 0;
+  align-items: center;
+}
+.phone .topbar > div:first-child { display: block; }
+.phone .topbar-tools { gap: 8px; }
+.phone h1 { font-size: clamp(21px, 6vw, 27px); white-space: nowrap; }
+.phone .topbar button { min-height: 42px; padding: 0 12px; border-radius: 14px; font-size: 14px; }
+.phone #gameMode { color: #174c71; box-shadow: 0 3px #6999b9; }
+.phone #gameMode::after { content: " ▾"; }
+.phone .stats {
+  grid-area: counts;
+  margin: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  gap: 3px;
+  align-items: center;
+  background: #fffdf8cc;
+  border-radius: 13px;
+}
+.phone .stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+.phone .stat span { font-size: 12px; }
+.phone .stat strong { font-size: 15px; margin: 0; }
+.phone .praise {
+  grid-area: message;
+  font-size: 14px;
+  line-height: 24px;
+  min-height: 0;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phone #saveWarning:not(:empty) {
+  position: fixed;
+  top: 0;
+  z-index: 30;
+  background: #fff3bc;
+  color: #6c4112;
+}
+.phone .board-shell {
+  grid-area: puzzle;
+  position: relative;
+  top: auto;
+  align-self: stretch;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-direction: column;
+  border: 0;
+  border-radius: 18px;
+  background: #fffdf8a8;
+  box-shadow: 0 4px 14px #364d7021;
+}
+.phone .board-shell #board {
+  flex: none;
+  margin: 0;
+  width: var(--board-w, 90%);
+  height: var(--board-h, auto);
+  border-radius: 12px;
+}
+.phone #tray:not([hidden]) {
+  flex: none;
+  margin: 0;
+  max-width: none;
+  grid-template-columns: repeat(var(--cols), minmax(0,1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0,1fr));
+  gap: 6px;
+  width: var(--tray-w);
+  height: var(--tray-h);
+  align-items: center;
+}
+.phone #tray .piece {
+  width: var(--piece-w);
+  height: var(--piece-h);
+  min-width: 44px;
+  min-height: 44px;
+  background-image: none;
+  background-color: transparent;
+  outline: none;
+  box-shadow: none;
+  overflow: visible;
+  border-radius: 8px;
+}
+.phone #tray .piece::before {
+  content: "";
+  position: absolute;
+  width: var(--piece-w);
+  height: var(--piece-h);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-image: var(--puzzle-image);
+  background-size: calc(100% * var(--size)) calc(100% * var(--size));
+  background-position: inherit;
+  border-radius: 7px;
+  box-shadow: 0 2px 4px #21314d50, 0 0 0 1px white;
+}
+.phone #tray .piece.hint-piece::before, .phone #tray .piece[aria-pressed="true"]::before {
+  box-shadow: inset 0 0 0 4px var(--pink-dark), 0 0 0 2px white;
+}
+.phone #tray .piece:focus-visible { outline: 3px solid var(--sky-dark); }
+.phone #tray .piece::after, .phone #board .tile::after {
+  min-width: 0;
+  width: var(--label);
+  height: var(--label);
+  line-height: var(--label);
+  font-size: clamp(9px, calc(var(--label) * .67), 13px);
+  bottom: 2px;
+  right: 2px;
+}
+.phone #pageBtn:not([hidden]) {
+  min-height: 40px;
+  flex: none;
+  font-size: 14px;
+  background: var(--sky-dark);
+  box-shadow: 0 3px #164360;
+}
+.phone .core-actions {
+  grid-area: actions;
+  order: initial;
+  position: static;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr 1.2fr 1fr;
+  padding: 0 1px 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  gap: 8px;
+  backdrop-filter: none;
+}
+.phone .core-actions button { font-size: 15px; min-height: 46px; border-radius: 15px; }
+.phone #peekBtn { touch-action: none; -webkit-touch-callout: none; }
+.phone #menuBtn, .phone #nextBtn.next { background: var(--pink-dark); color: white; }
+.phone #helpBtn[hidden] { display: block; }
+.phone #helpBtn:disabled { opacity: .6; }
+.phone.peeking #board::before { opacity: 1; z-index: 10; }
+.phone.peeking #board > * { visibility: hidden; }
+.phone.peeking #peekBtn { background: var(--sky-dark); color: white; }
+.phone .settings, .phone .options, .phone #menuActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  float: none;
+  margin: 10px 0;
+  gap: 10px;
+}
+.phone #toolsPanel, .phone #photoPanel { max-height: 92dvh; max-width: 460px; overflow: auto; overscroll-behavior: contain; }
+.phone #toolsPanel .settings { margin: 10px 0; }
+.phone #toolsPanel #difficulty, .phone #toolsPanel #mode { width: 100%; }
+.phone #toolsPanel #difficulty button, .phone #toolsPanel #mode button { flex: 1; font-size: 14px; min-height: 44px; padding: 0 2px; }
+.phone #toolsPanel .options label { min-height: 44px; font-size: 13px; }
+.phone #menuActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.phone #menuActions button { min-height: 44px; font-size: 15px; }
+.phone #menuActions #soundBtn { grid-column: 1 / -1; }
+.phone #parentTools summary { cursor: pointer; font-weight: 700; padding: 14px 6px; color: var(--muted); }
+.phone #parentContent h2, .phone #manageSummary { display: none; }
+.phone #resumeBtn { width: 100%; margin: 6px 0; }
+.phone #photoPanel .dialog-close { float: right; position: sticky; top: 0; z-index: 2; }
+.phone #photoPanel #levelsPanel { padding: 4px; border: 0; box-shadow: none; }
+.phone #levelsTitle { margin: 12px 0 24px; }
+.phone.focus main {
+  width: 100%;
+  padding-top: max(5px, env(safe-area-inset-top));
+  grid-template-areas: "message head" "puzzle puzzle" "actions actions";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 44px minmax(0,1fr) 58px;
+}
+.phone.focus .praise { align-self: center; }
+.phone.focus .stats, .phone.focus .topbar > div:first-child, .phone.focus #gameMode { display: none; }
+@media (orientation: landscape) {
+  .phone:not(.focus) main {
+    grid-template-columns: auto minmax(0,1fr) auto;
+    grid-template-areas: "counts message head" "puzzle puzzle puzzle" "actions actions actions";
+    grid-template-rows: 44px minmax(0,1fr) 52px;
+    gap: 4px 10px;
+  }
+  .phone .topbar > div:first-child, .phone .stat:nth-child(2) { display: none; }
+  .phone .stat { padding: 0 5px; }
+  .phone .stats { height: 34px; align-self: center; padding: 0 4px; }
+  .phone .praise { align-self: center; font-size: 13px; }
+  .phone .board-shell { flex-direction: row; }
+  .phone .core-actions { width: min(100%, 550px); justify-self: center; }
+  .phone .board-shell:has(#pageBtn:not([hidden])) #pageBtn { position: absolute; right: 6px; bottom: 5px; width: var(--page-width); }
+  .phone #tray.paged { margin-bottom: 48px; }
+  .phone #reward { width: min(92vw, 690px); max-width: none; }
+  .phone #reward .dialog-inner {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(245px, 1fr);
+    grid-template-rows: auto auto auto auto;
+    column-gap: 16px;
+    align-items: center;
+    padding: 12px;
+  }
+  .phone #finishedImage { grid-area: 1 / 1 / 5 / 2; width: 100%; height: 72dvh; max-height: 72dvh; margin: 0; }
+  .phone #rating { font-size: 36px; }
+  .phone #result { font-size: 14px; margin: 4px 0; }
+  .phone .win-actions button { font-size: 13px; min-height: 44px; }
+}
+.phone .board-shell #previewTrigger { display: none; }
+.phone .with-preview #previewTrigger {
+  display: block;
+  width: calc(var(--preview-height) * var(--puzzle-ratio-num));
+  max-width: 85%;
+  height: var(--preview-height);
+  margin: 0;
+  flex: none;
+  border: 3px solid white;
+}
+.phone .with-preview #preview { width: 100%; height: 100%; object-fit: contain; }
+.phone .with-preview { gap: 22px; }
+.phone .with-preview #previewTrigger span { font-size: 11px; padding: 3px 7px; }
+.phone #toolsPanel summary { min-height: 44px; }
+@media (orientation: landscape) and (min-width: 570px) {
+  .phone.tall-photo main {
+    grid-template-columns: minmax(0, 1fr) 178px;
+    grid-template-rows: 44px 34px minmax(0, 1fr) 106px;
+    grid-template-areas: "puzzle head" "puzzle counts" "puzzle message" "puzzle actions";
+    gap: 5px 10px;
+  }
+  .phone.tall-photo .core-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .phone.tall-photo .topbar { justify-content: center; }
+  .phone.tall-photo .topbar button { padding: 0 9px; }
+  .phone.tall-photo .stats { padding: 0 2px; gap: 2px; }
+  .phone.tall-photo .stat { padding: 0 2px; gap: 2px; }
+  .phone.tall-photo .stat span { font-size: 11px; }
+  .phone.tall-photo .stat strong { font-size: 13px; }
+  .phone.tall-photo .praise { white-space: normal; line-height: 1.5; }
+  .phone.tall-photo.focus main { grid-template-rows: 44px minmax(0,1fr) 106px; grid-template-areas: "puzzle head" "puzzle message" "puzzle actions"; }
+}

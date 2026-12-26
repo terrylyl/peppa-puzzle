@@ -27,6 +27,7 @@ function resetRound() {
   cancelTrayDrag();
   clearHint();
   tray.replaceChildren();
+  tray.dataset.page = "0";
   undoStack = [];
   if (reward.open) reward.close();
   ghostOption.checked = backgrounds[SIZE] ?? (SIZE === 2);
@@ -75,7 +76,8 @@ function helpOneTile() {
   if (hintStage === 0) {
     const piece = placing ? tray.querySelector('[data-piece="' + home + '"]') : tileElements[home];
     piece.classList.add("hint-piece");
-    piece.scrollIntoView({ block: "nearest" });
+    if (placing && document.body.classList.contains("phone")) fitPhone(home);
+    else piece.scrollIntoView({ block: "nearest" });
     praiseEl.textContent = "看看发光的这一块，它应该放在哪里？";
     helpBtn.textContent = "看位置";
     hintStage = 1;
@@ -94,6 +96,8 @@ function helpOneTile() {
 function updatePlayControls() {
   byId("undoBtn").disabled = !undoStack.length;
   tray.hidden = !placing || placed.size === TOTAL;
+  byId("gameMode").textContent = (placing ? "拖放 " : "交换 ") + SIZE + "×" + SIZE;
+  requestAnimationFrame(() => fitPhone());
   if (!placing) return;
   if (!tray.children.length) {
     tray.style.setProperty("--size", SIZE);
@@ -168,6 +172,14 @@ function startTrayDrag(event, n) {
   trayDrag = { n, piece, id: event.pointerId, x: event.clientX, y: event.clientY };
 }
 
+function dropSlot(point, n) {
+  const home = tileOffset(n);
+  const dx = (point.x - home.x) * SIZE / boardSize.width - 0.5;
+  const dy = (point.y - home.y) * SIZE / boardSize.height - 0.5;
+  if (Math.abs(dx) <= 0.63 && Math.abs(dy) <= 0.63) return n;
+  return slotAtPoint(point.x, point.y);
+}
+
 function cancelTrayDrag() {
   if (!trayDrag) return;
   trayDrag.copy?.remove();
@@ -185,6 +197,7 @@ window.addEventListener("pointermove", event => {
     drag.copy.classList.add("carried");
     drag.copy.setAttribute("aria-hidden", "true");
     drag.copy.style.setProperty("--size", SIZE);
+    drag.copy.style.setProperty("--lift", event.pointerType === "touch" ? "-24px" : "0px");
     drag.copy.style.width = boardSize.width / SIZE + "px";
     drag.copy.style.height = boardSize.height / SIZE + "px";
     document.body.appendChild(drag.copy);
@@ -193,7 +206,7 @@ window.addEventListener("pointermove", event => {
   drag.copy.style.left = event.clientX + "px";
   drag.copy.style.top = event.clientY + "px";
   const point = boardPoint(event);
-  updateSlotGuides(slotAtPoint(point.x, point.y));
+  updateSlotGuides(dropSlot(point, drag.n));
 });
 
 window.addEventListener("pointerup", event => {
@@ -202,7 +215,7 @@ window.addEventListener("pointerup", event => {
   cancelTrayDrag();
   if (!drag.copy) return selectPiece(drag.n);
   const point = boardPoint(event);
-  placePiece(drag.n, slotAtPoint(point.x, point.y));
+  placePiece(drag.n, dropSlot(point, drag.n));
 });
 window.addEventListener("pointercancel", event => {
   if (trayDrag?.id === event.pointerId) cancelTrayDrag();
@@ -275,12 +288,13 @@ function switchMode(next) {
   campaign = false;
   setDifficulty(SIZE);
   startLevel(currentLevel);
+  praiseEl.textContent = placing ? "已切换到拖放，选一块放进空格吧。" : "已切换到交换，点两块就能换位。";
 }
 
 byId("swapMode").onclick = () => switchMode(false);
 byId("placeMode").onclick = () => switchMode(true);
 byId("undoBtn").onclick = undo;
-byId("mapBtn").onclick = showMap;
+byId("mapBtn").onclick = () => { byId("toolsPanel").close(); showMap(); };
 numbersOption.onchange = () => { updateOptions(); saveProgress(); };
 ghostOption.onchange = () => {
   backgrounds[SIZE] = ghostOption.checked;
