@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>佩奇 3x3 拼图</title>
-  <meta name="description" content="适合小朋友玩的佩奇 3x3 拼图游戏。">
+  <title>佩奇拼图</title>
+  <meta name="description" content="适合小朋友玩的佩奇拼图游戏。">
   <meta name="theme-color" content="#f06292">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="佩奇拼图">
@@ -172,7 +172,7 @@
       white-space: nowrap;
     }
 
-    .sound-toggle:hover { background: #fffdf8; }
+    button.sound-toggle:hover { background: #fffdf8; }
 
     .stats {
       display: grid;
@@ -252,8 +252,8 @@
     .slot-guide {
       position: absolute;
       z-index: 0;
-      width: 33.333333%;
-      height: 33.333333%;
+      width: calc(100% / var(--size));
+      height: calc(100% / var(--size));
       border: 2px solid transparent;
       border-radius: 7px;
       pointer-events: none;
@@ -270,15 +270,16 @@
       z-index: 1;
       top: 0;
       left: 0;
-      width: 33.333333%;
-      height: 33.333333%;
+      width: calc(100% / var(--size));
+      height: calc(100% / var(--size));
+      min-height: 0;
       padding: 0;
       overflow: hidden;
       border: 0;
       border-radius: 0;
       background-color: #ffe8f0;
       background-image: var(--puzzle-image);
-      background-size: 300% 300%;
+      background-size: calc(100% * var(--size)) calc(100% * var(--size));
       background-repeat: no-repeat;
       box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.5);
       cursor: grab;
@@ -361,8 +362,6 @@
       padding: 12px;
       order: -1;
     }
-
-    .core-actions .helper { grid-column: 1 / -1; }
 
     .core-actions .next { grid-column: 1 / -1; }
 
@@ -707,35 +706,13 @@
         font-size: 12px;
       }
 
-      .core-actions {
-        grid-template-columns: 1.1fr 1fr 1fr;
-      }
-
-      .core-actions .helper,
-      .core-actions .next { grid-column: auto; }
-
-      .core-actions .next { grid-column: 1 / -1; }
-
-      .core-actions button {
-        min-height: 44px;
-        padding: 0 8px;
-        font-size: 14px;
-      }
     }
 
     @media (orientation: landscape) and (max-height: 560px) {
       main {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 240px;
-        grid-template-areas:
-          "topbar topbar"
-          "board  stats"
-          "board  praise"
-          "board  side";
         align-content: start;
-        column-gap: 12px;
         width: calc(100% - 8px);
-        padding-top: 8px;
       }
 
       .topbar {
@@ -807,7 +784,101 @@
       .tile.correct { box-shadow: inset 0 0 0 4px var(--mint-dark); }
       .slot-guide.target { border-width: 4px; }
     }
+    .settings, #difficulty, .settings label { display: flex; align-items: center; }
+    .settings { flex-wrap: wrap; gap: 6px 16px; margin-bottom: 12px; }
+    #difficulty {
+      background: var(--paper);
+      border-radius: 16px;
+      padding: 4px;
+      box-shadow: var(--shadow-panel);
+    }
+    #difficulty button {
+      color: var(--muted);
+      background: transparent;
+      padding: 0 12px;
+      min-height: 40px;
+      font-size: 15px;
+      box-shadow: none;
+      border-radius: 12px;
+    }
+    #difficulty [aria-pressed="true"] { background: var(--pink-dark); color: white; }
+    .settings label { min-height: 40px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    #lock { accent-color: var(--mint-dark); width: 19px; height: 19px; margin: 0 5px 0 0; }
+    .board[data-size="4"] .tile::after { width: 18px; height: 18px; font-size: 11px; bottom: 3px; right: 3px; }
+    .tile[aria-disabled="true"] { cursor: default; }
+    .slot-guide.target { z-index: 4; border-width: 4px; }
+    .board { border: 0; outline: 3px solid white; margin: auto; }
+    .board.solved .tile { box-shadow: none; }
+    .board.solved .tile::after { display: none; }
+    .level-card span, .praise { overflow-wrap: anywhere; }
+    main { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+    body.focus .brand-note, body.focus h1 { display: none; }
+    body.focus main { width: calc(100% - 16px); padding-top: max(8px, env(safe-area-inset-top)); }
+    @media (orientation: landscape) and (min-height: 561px) {
+      main { padding-top: max(12px, env(safe-area-inset-top)); }
+      .brand-note { display: none; }
+      .topbar { align-items: center; }
+      h1 { font-size: 34px; }
+      .settings { float: left; margin: 6px 0; }
+      .stats { margin-left: auto; width: min(43%, 460px); margin-bottom: 8px; }
+      .praise { clear: both; margin-bottom: 8px; font-size: 18px; }
+      .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(230px, 24vw, 300px); gap: 14px; }
+      .side { margin-top: 0; }
+      .board-shell { padding: 7px; }
+      .board { width: min(100%, calc((100dvh - 215px) * var(--puzzle-ratio-num))); }
+      body.focus .topbar { justify-content: end; margin: 0; }
+      body.focus .topbar > div:first-child { display: none; }
+      body.focus .settings { margin-top: -44px; }
+      body.focus .stats { width: 100%; max-width: none; display: flex; gap: 20px; clear: both; }
+      body.focus .stat { display: flex; align-items: center; gap: 6px; padding: 2px; background: none; border: none; box-shadow: none; }
+      body.focus .stat strong { font-size: 17px; }
+      body.focus .board { width: min(100%, calc((100dvh - 172px) * var(--puzzle-ratio-num))); }
+    }
+    @media (orientation: portrait) {
+      main { width: calc(100% - 16px); padding-top: max(8px, env(safe-area-inset-top)); }
+      .game-layout { display: block; }
+      .side { margin-top: 12px; }
+      .board-shell { padding: 5px; }
+      .board { width: min(100%, max(120px, calc((100dvh - 345px) * var(--puzzle-ratio-num)))); }
+      body.focus .board { width: min(100%, max(120px, calc((100dvh - 315px) * var(--puzzle-ratio-num)))); }
+      .stats { width: 100%; }
+      body.focus .topbar { justify-content: end; }
+      body.focus .topbar > div:first-child { display: none; }
+      body.focus .stat { display: flex; gap: 4px; align-items: center; justify-content: center; padding: 4px 0; }
+      body.focus .stat strong { font-size: 15px; }
+      body.focus .praise { margin-bottom: 4px; font-size: 15px; }
+    }
+    @media (max-width: 540px), (orientation: landscape) and (max-height: 560px) {
+      .settings { gap: 4px; justify-content: space-between; margin-bottom: 6px; }
+      #difficulty button { padding: 0 6px; font-size: 12px; min-height: 36px; }
+      .settings label { font-size: 12px; }
+      .core-actions { padding: 8px; }
+      .core-actions button { font-size: 14px; min-height: 42px; padding: 0 4px; }
+      .brand-note { display: none; }
+    }
+    @media (orientation: landscape) and (max-height: 560px) {
+      main {
+        grid-template-areas: "board topbar" "board settings" "board stats" "board praise" "board side";
+        grid-template-columns: minmax(0,1fr) 218px;
+        column-gap: 8px;
+        padding-top: max(8px, env(safe-area-inset-top));
+      }
+      .topbar { justify-content: center; }
+      .topbar > div:first-child { display: none; }
+      .settings { grid-area: settings; justify-content: center; gap: 0; }
+      .settings label { min-height: 30px; }
+      .stat { padding: 4px 0; }
+      .stat strong { font-size: 16px; }
+      .stats { gap: 3px; }
+      .board-shell { position: sticky; top: max(8px, env(safe-area-inset-top)); }
+      .board { width: min(100%, calc((100dvh - 32px - env(safe-area-inset-bottom)) * var(--puzzle-ratio-num))); }
+      .praise { font-size: 13px; margin-bottom: 4px; }
+      .core-actions { position: static; }
+      body.focus .board-shell { padding: 2px; }
+    }
+    #saveWarning:empty { display: none; }
   </style>
+  <link rel="stylesheet" href="play.css">
 </head>
 <body>
   <main>
@@ -817,10 +888,23 @@
         <span class="brand-note">小手指，慢慢找，拼出完整的故事。</span>
       </div>
       <div class="topbar-tools">
+        <button id="fullBtn" class="sound-toggle" type="button" aria-pressed="false">全屏</button>
         <button id="soundBtn" class="sound-toggle" type="button" aria-pressed="true">声音：开</button>
       </div>
     </header>
 
+    <div class="settings">
+      <div id="difficulty" role="group" aria-label="选择难度">
+        <button data-size="2">简单 2×2</button>
+        <button data-size="3">普通 3×3</button>
+        <button data-size="4">挑战 4×4</button>
+      </div>
+      <div id="mode" role="group" aria-label="选择玩法">
+        <button id="swapMode">交换</button>
+        <button id="placeMode">拖放</button>
+      </div>
+    </div>
+    <small id="saveWarning" role="status"></small>
     <section class="stats" aria-label="游戏状态">
       <div class="stat"><span>关卡</span><strong id="level">1/9</strong></div>
       <div class="stat"><span>奖章</span><strong id="badges">0</strong></div>
@@ -832,14 +916,22 @@
 
     <div class="game-layout">
       <section class="board-shell" aria-label="拼图区域">
-        <div id="board" class="board" role="group" aria-label="九块拼图。可以点击交换，也可以按住拖动。"></div>
+        <div class="options">
+          <label><input id="ghost" type="checkbox">原图底板</label>
+          <label><input id="numbers" type="checkbox" checked>编号</label>
+          <label id="lockLabel"><input id="lock" type="checkbox" checked>锁定正确块</label>
+        </div>
+        <div id="board" class="board" role="group" aria-label="拼图。可以点击交换，也可以按住拖动。"></div>
+        <div id="tray" role="group" aria-label="待放拼块" hidden></div>
       </section>
 
       <aside class="side">
         <section class="panel core-actions" aria-label="核心操作">
-          <button id="helpBtn" class="helper" type="button">帮我放一块</button>
+          <button id="helpBtn" class="helper" type="button">提示</button>
+          <button id="undoBtn" class="secondary" disabled>撤销</button>
+          <button id="mapBtn">闯关地图</button>
           <button id="shuffleBtn" class="secondary" type="button">重玩</button>
-          <button id="openLevelsBtn" class="secondary" type="button">选关</button>
+          <button id="openLevelsBtn" class="secondary" type="button">自由选图</button>
           <button id="nextBtn" class="secondary" type="button">换一张</button>
         </section>
 
@@ -875,7 +967,7 @@
         </section>
 
         <section class="panel">
-          <p class="hint">玩法很简单：先点一块，再点另一块，它们就会换位置。也可以按住拼图块拖到想去的格子。绿色边框表示这块已经放对啦。</p>
+          <p class="hint">交换时点两块或拖动换位。拖放时把下面的拼块放回空格，也可以先点拼块再点格子。提示会先指出拼块，再标出位置，第三次才会帮你放好。</p>
         </section>
       </aside>
     </div>
@@ -893,17 +985,42 @@
 
   <div id="confetti" class="confetti" aria-hidden="true"></div>
 
+  <dialog id="reward" class="reference-dialog" aria-labelledby="winTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="winTitle">拼好啦！</h2><button class="dialog-close" aria-label="关闭奖励">×</button></div>
+      <div id="rating"></div>
+      <img id="finishedImage" class="dialog-image" alt="完成的拼图">
+      <p id="result"></p>
+      <div class="win-actions">
+        <button class="secondary" id="retry">再玩一次</button>
+        <button class="helper" id="collection">看成就</button>
+        <button id="advance">下一关</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="journey" class="reference-dialog" aria-labelledby="mapTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head"><h2 id="mapTitle">闯关地图</h2><button class="dialog-close" aria-label="关闭地图">×</button></div>
+      <p id="routeInfo"></p>
+      <div id="route"></div>
+      <h2>我的成就</h2>
+      <div id="trophies"></div>
+      <p class="hint">独立完成且步数不超过拼块数得三星，其他独立完成得两星，用过提示得一星。重玩保留最高星级。</p>
+      <button class="secondary" id="freePlay">自由选图</button>
+    </div>
+  </dialog>
+  <script src="play.js"></script>
   <script>
-    const SIZE = 3;
-    const TOTAL = SIZE * SIZE;
+    let SIZE = 3;
+    let TOTAL = SIZE * SIZE;
     const IMPORT_STORAGE_KEY = "peppa-puzzle-imported-images-v1";
     const SOUND_STORAGE_KEY = "peppa-puzzle-sound-v1";
     const baseLevels = Array.from({ length: 9 }, (_, index) => ({
       name: `第 ${index + 1} 关`,
       image: `peppa${index + 1}.jpg`
     }));
-    let storageWarning = false;
-    let importedLevels = loadImportedLevels();
+    let imageDB;
+    let importedLevels = [];
     let levels = [...baseLevels, ...importedLevels];
     const cheers = [
       "真棒，又放对一块！",
@@ -972,19 +1089,42 @@
       return levelIndex >= baseLevels.length;
     }
 
-    function loadImportedLevels() {
+    function imageTransaction(mode, action) {
+      return new Promise((resolve, reject) => {
+        const transaction = imageDB.transaction("images", mode);
+        transaction.onabort = () => reject(transaction.error);
+        const request = action(transaction.objectStore("images"));
+        transaction.oncomplete = () => resolve(request?.result);
+      });
+    }
+
+    function loadImage(record) {
+      return { id: record.id, name: record.name, image: URL.createObjectURL(record.blob), imported: true };
+    }
+
+    async function loadImportedLevels() {
+      imageDB = await new Promise((resolve, reject) => {
+        const request = indexedDB.open("peppa-puzzle-images", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("images", { keyPath: "id", autoIncrement: true });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error("数据库被占用"));
+      });
       try {
-        const stored = window.localStorage.getItem(IMPORT_STORAGE_KEY);
-        if (!stored) return [];
-        const parsed = JSON.parse(stored);
-        if (!Array.isArray(parsed)) return [];
-        return parsed
-          .filter(item => item && typeof item.name === "string" && typeof item.image === "string")
-          .map(item => ({ name: item.name, image: item.image, imported: true }));
+        const legacy = JSON.parse(localStorage.getItem(IMPORT_STORAGE_KEY) || "[]");
+        if (legacy.length) {
+          const records = await Promise.all(legacy.map(async ({ name, image }, i) => {
+            if (!image.startsWith("data:image/")) throw new Error("旧图片格式错误");
+            return { id: -(legacy.length - i), name, blob: await (await fetch(image)).blob() };
+          }));
+          await imageTransaction("readwrite", store => records.forEach(record => store.put(record)));
+          localStorage.removeItem(IMPORT_STORAGE_KEY);
+        }
       } catch {
-        storageWarning = true;
-        return [];
+        importNoteEl.textContent = "旧图片迁移未完成，原数据已保留。";
       }
+      importedLevels = (await imageTransaction("readonly", store => store.getAll())).map(loadImage);
+      refreshLevels();
     }
 
     function loadSoundPreference() {
@@ -996,10 +1136,6 @@
       }
     }
 
-    function saveImportedLevels() {
-      window.localStorage.setItem(IMPORT_STORAGE_KEY, JSON.stringify(importedLevels));
-    }
-
     function saveSoundPreference() {
       try {
         window.localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled ? "on" : "off");
@@ -1008,16 +1144,25 @@
       }
     }
 
-    function shiftCompletedAfterDelete(deletedIndex) {
-      completedLevels = new Set(
-        Array.from(completedLevels)
-          .filter(index => index !== deletedIndex)
-          .map(index => index > deletedIndex ? index - 1 : index)
-      );
+    const progressStorage = "peppa-puzzle-progress-v1";
+    let progress = {};
+
+    function progressKey(level = levels[currentLevel]) {
+      return (placing ? "place:" : "") + SIZE + ":" + (level.imported ? "user-" + level.id : level.image);
     }
 
-    function keepOnlyBuiltInCompleted() {
-      completedLevels = new Set(Array.from(completedLevels).filter(index => index < baseLevels.length));
+    function saveProgress() {
+      const key = progressKey();
+      progress[key] = {
+        order: order.slice(), moves, usedHint, placed: [...placed],
+        stars: Math.max(progress[key]?.stars || 0, countCorrect() === TOTAL && !completionAnnounced ? score() : 0),
+        done: Boolean(progress[key]?.done || countCorrect() === TOTAL)
+      };
+      try {
+        localStorage.setItem(progressStorage, JSON.stringify({ progress, key, size: SIZE, lock: lockOption.checked, placing, showNumbers: numbersOption.checked, backgrounds, campaign }));
+      } catch {
+        document.getElementById("saveWarning").textContent = "进度暂时无法保存，请检查浏览器存储空间。";
+      }
     }
 
     function makeShuffledOrder() {
@@ -1033,6 +1178,7 @@
     }
 
     function countCorrect(list = order) {
+      if (placing) return placed.size;
       return list.filter((tile, index) => tile === index).length;
     }
 
@@ -1082,15 +1228,25 @@
       slotGuides.forEach((guide, slot) => guide.classList.toggle("target", slot === targetSlot));
     }
 
+    const lockOption = document.getElementById("lock");
+
+    function isLocked(slot) {
+      if (placing) return placed.has(slot);
+      return lockOption.checked && order[slot] === slot;
+    }
+
     function tileStatus(tileNumber) {
       const slot = tileSlots[tileNumber];
+      if (isLocked(slot)) return "已放对并锁定";
       return tileNumber === slot ? "已经放对" : "尚未放对";
     }
 
     function updateTileAccessibility() {
+      if (placing) return;
       tileElements.forEach((element, tileNumber) => {
         const slot = tileSlots[tileNumber];
         const isSelected = selectedTile === tileNumber;
+        element.setAttribute("aria-disabled", String(isLocked(slot)));
         element.setAttribute("aria-pressed", String(isSelected));
         element.setAttribute("aria-label", `拼图块 ${tileNumber + 1}，当前位于第 ${slot + 1} 格，${tileStatus(tileNumber)}`);
         element.tabIndex = slot === focusedSlot ? 0 : -1;
@@ -1119,11 +1275,23 @@
     }
 
     function createBoard() {
+      cancelAnimationFrame(springFrame);
+      springFrame = 0;
+      board.replaceChildren();
+      tileElements = [];
+      motions = [];
+      slotGuides = [];
+      board.dataset.size = SIZE;
+      board.style.setProperty("--size", SIZE);
+      board.setAttribute("aria-label", `${TOTAL} 块拼图，可以点击交换或拖动。`);
+      document.querySelectorAll("[data-size]").forEach(button => {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.size) === SIZE));
+      });
       for (let slot = 0; slot < TOTAL; slot += 1) {
         const guide = document.createElement("div");
         guide.className = "slot-guide";
-        guide.style.left = `${(slot % SIZE) * 33.3333333333}%`;
-        guide.style.top = `${Math.floor(slot / SIZE) * 33.3333333333}%`;
+        guide.style.left = `${(slot % SIZE) * 100 / SIZE}%`;
+        guide.style.top = `${Math.floor(slot / SIZE) * 100 / SIZE}%`;
         guide.setAttribute("aria-hidden", "true");
         slotGuides.push(guide);
         board.appendChild(guide);
@@ -1135,7 +1303,7 @@
         tile.className = "tile";
         tile.dataset.tile = String(tileNumber);
         tile.dataset.number = String(tileNumber + 1);
-        tile.style.backgroundPosition = `${(tileNumber % SIZE) * 50}% ${Math.floor(tileNumber / SIZE) * 50}%`;
+        tile.style.backgroundPosition = `${(tileNumber % SIZE) * 100 / (SIZE - 1)}% ${Math.floor(tileNumber / SIZE) * 100 / (SIZE - 1)}%`;
         tile.setAttribute("aria-pressed", "false");
         tile.addEventListener("pointerdown", handlePointerDown);
         tile.addEventListener("pointermove", handlePointerMove);
@@ -1145,12 +1313,6 @@
         tileElements.push(tile);
         motions.push({ x: 0, y: 0, targetX: 0, targetY: 0, vx: 0, vy: 0, springing: false, dragging: false });
         board.appendChild(tile);
-      }
-
-      if ("ResizeObserver" in window) {
-        new ResizeObserver(syncBoardSize).observe(board);
-      } else {
-        window.addEventListener("resize", syncBoardSize);
       }
     }
 
@@ -1166,6 +1328,7 @@
 
       const probe = new Image();
       probe.onload = () => {
+        if (currentImage() !== image) return;
         document.documentElement.style.setProperty("--puzzle-ratio", `${probe.naturalWidth} / ${probe.naturalHeight}`);
         document.documentElement.style.setProperty("--puzzle-ratio-num", String(probe.naturalWidth / probe.naturalHeight));
         window.requestAnimationFrame(syncBoardSize);
@@ -1174,7 +1337,9 @@
     }
 
     function updateStats() {
+      updatePlayControls();
       const correct = countCorrect();
+      board.classList.toggle("solved", correct === TOTAL);
       const complete = correct === TOTAL;
       levelEl.textContent = `${currentLevel + 1}/${levels.length}`;
       badgesEl.textContent = String(completedLevels.size);
@@ -1182,10 +1347,15 @@
       movesEl.textContent = String(moves);
       helpBtn.hidden = complete;
       helpBtn.disabled = complete;
-      nextBtn.disabled = currentLevel === levels.length - 1 && !complete;
       nextBtn.classList.toggle("next", complete);
       nextBtn.classList.toggle("secondary", !complete);
       nextBtn.textContent = complete ? "下一张" : "换一张";
+      if (campaign) {
+        nextBtn.textContent = currentLevel === baseLevels.length - 1 ? "看成就" : "下一关";
+        nextBtn.disabled = !complete;
+      } else {
+        nextBtn.disabled = false;
+      }
       deleteImportedBtn.hidden = !isImportedLevel();
       clearImportedBtn.hidden = importedLevels.length === 0;
       manageSummary.textContent = importedLevels.length ? `管理我的图片（${importedLevels.length}）` : "添加我的图片";
@@ -1194,24 +1364,33 @@
     }
 
     function renderLevelPicker() {
-      levelPickerEl.innerHTML = "";
-      levels.forEach((level, index) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "level-thumb";
+      if (levelPickerEl.childElementCount !== levels.length) {
+        levelPickerEl.replaceChildren();
+        levels.forEach((level, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "level-thumb";
+          button.classList.toggle("imported", Boolean(level.imported));
+
+          const image = document.createElement("img");
+          image.loading = "lazy";
+          image.src = level.image;
+          image.alt = "";
+          const label = document.createElement("span");
+          label.textContent = String(index + 1);
+          button.append(image, label);
+          button.addEventListener("click", () => {
+            campaign = false;
+            startLevel(index);
+            board.scrollIntoView({ block: "nearest", behavior: isReducedMotion() ? "auto" : "smooth" });
+          });
+          levelPickerEl.appendChild(button);
+        });
+      }
+      Array.from(levelPickerEl.children).forEach((button, index) => {
         button.classList.toggle("active", index === currentLevel);
         button.classList.toggle("done", completedLevels.has(index));
-        button.classList.toggle("imported", Boolean(level.imported));
-        button.setAttribute("aria-label", `选择${level.name}${completedLevels.has(index) ? "，已经完成" : ""}`);
-
-        const image = document.createElement("img");
-        image.src = level.image;
-        image.alt = "";
-        const label = document.createElement("span");
-        label.textContent = String(index + 1);
-        button.append(image, label);
-        button.addEventListener("click", () => startLevel(index));
-        levelPickerEl.appendChild(button);
+        button.setAttribute("aria-label", `选择${levels[index].name}${completedLevels.has(index) ? "，已经完成" : ""}`);
       });
     }
 
@@ -1322,16 +1501,19 @@
       changedTiles.forEach(tileNumber => {
         if (tileNumber === tileSlots[tileNumber]) {
           tileElements[tileNumber].classList.remove("correct-flash");
-          window.requestAnimationFrame(() => tileElements[tileNumber].classList.add("correct-flash"));
+          const tile = tileElements[tileNumber];
+          window.requestAnimationFrame(() => tile.classList.add("correct-flash"));
         }
       });
 
+      if (after !== TOTAL) completionAnnounced = false;
       if (after === TOTAL && !completionAnnounced) {
         completionAnnounced = true;
         const firstCompletion = !completedLevels.has(currentLevel);
         completedLevels.add(currentLevel);
         playTone("win");
         throwConfetti();
+        showReward();
         if (completedLevels.size === levels.length) {
           praiseEl.textContent = "所有图片都完成啦，奖章收集满了！";
         } else if (firstCompletion) {
@@ -1345,30 +1527,27 @@
 
     function beginMove(before, assisted, first, second, velocities = []) {
       flushPendingFeedback();
+      rememberMove();
       const tileNumbers = [order[first], order[second]].filter((tileNumber, index, list) => list.indexOf(tileNumber) === index);
       tileNumbers.forEach(tileNumber => cancelSpring(tileNumber));
       [order[first], order[second]] = [order[second], order[first]];
       selectedTile = null;
-      updateTilePositions();
-      updateTileAccessibility();
       moves += assisted ? 0 : 1;
-      tileNumbers.forEach(tileNumber => {
-        const motion = motions[tileNumber];
-        motion.targetX = tileOffset(tileSlots[tileNumber]).x;
-        motion.targetY = tileOffset(tileSlots[tileNumber]).y;
-      });
-      order.forEach((tileNumber, slot) => { tileSlots[tileNumber] = slot; });
+      order.forEach((tileNumber, slot) => { tileSlots[tileNumber] = placing ? tileNumber : slot; });
       updateTileAccessibility();
+      saveProgress();
       animateTilesToSlots(tileNumbers, velocities, { before, assisted, changedTiles: tileNumbers });
     }
 
     function swapTiles(first, second, assisted = false, velocities = []) {
+      if (isLocked(first) || isLocked(second)) return;
       if (first === second || Number.isNaN(first) || Number.isNaN(second)) return;
       const before = countCorrect();
       beginMove(before, assisted, first, second, velocities);
     }
 
     function selectOrSwap(slotIndex, fromPointer = false) {
+      if (isLocked(slotIndex)) return;
       const tileNumber = order[slotIndex];
       focusedSlot = slotIndex;
       if (selectedTile === tileNumber) {
@@ -1400,6 +1579,7 @@
     }
 
     function handleTileKeydown(event) {
+      if (placing || (pendingFeedback && countCorrect() === TOTAL)) return;
       const tileNumber = Number(event.currentTarget.dataset.tile);
       const slot = tileSlots[tileNumber];
       if (event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -1413,7 +1593,7 @@
       }
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        selectOrSwap(slot);
+        if (!pointerSession) selectOrSwap(slot);
       }
     }
 
@@ -1429,6 +1609,16 @@
       return row * SIZE + col;
     }
 
+    function dragTarget(motion, tileNumber) {
+      const width = boardSize.width / SIZE;
+      const height = boardSize.height / SIZE;
+      const home = tileOffset(tileNumber);
+      if (Math.abs(motion.x - home.x) < width * 0.6 && Math.abs(motion.y - home.y) < height * 0.6) {
+        return tileNumber;
+      }
+      return slotAtPoint(motion.x + width / 2, motion.y + height / 2);
+    }
+
     function clampDraggedPosition(x, y) {
       const tileWidth = boardSize.width / SIZE;
       const tileHeight = boardSize.height / SIZE;
@@ -1439,9 +1629,15 @@
     }
 
     function handlePointerDown(event) {
+      if (placing || (pendingFeedback && countCorrect() === TOTAL)) return;
       if (event.button !== undefined && event.button !== 0) return;
       if (pointerSession) return;
       const tileNumber = Number(event.currentTarget.dataset.tile);
+      if (isLocked(tileSlots[tileNumber])) {
+        if (!completionAnnounced) praiseEl.textContent = "绿框里的已经放好啦，试试其他块吧。";
+        return;
+      }
+      flushPendingFeedback();
       const point = boardPoint(event);
       const motion = motions[tileNumber];
       cancelSpring(tileNumber);
@@ -1492,8 +1688,8 @@
       motion.x = position.x;
       motion.y = position.y;
       updateMotionStyle(pointerSession.tileNumber);
-      const targetSlot = slotAtPoint(motion.x + boardSize.width / SIZE / 2, motion.y + boardSize.height / SIZE / 2);
-      updateSlotGuides(targetSlot);
+      const targetSlot = dragTarget(motion, pointerSession.tileNumber);
+      updateSlotGuides(isLocked(targetSlot) ? null : targetSlot);
     }
 
     function finishPointer(event, cancelled = false) {
@@ -1515,8 +1711,12 @@
       }
 
       motion.dragging = false;
-      const targetSlot = slotAtPoint(motion.x + boardSize.width / SIZE / 2, motion.y + boardSize.height / SIZE / 2);
-      if (targetSlot === null || targetSlot === session.startSlot) {
+      const targetSlot = dragTarget(motion, session.tileNumber);
+      if (isLocked(session.startSlot)) {
+        springToSlot(session.tileNumber);
+        return;
+      }
+      if (targetSlot === null || isLocked(targetSlot) || targetSlot === session.startSlot) {
         flushPendingFeedback();
         const before = countCorrect();
         pendingFeedback = isReducedMotion() ? null : { before, assisted: true, changedTiles: [session.tileNumber], tiles: new Set([session.tileNumber]) };
@@ -1526,69 +1726,64 @@
         return;
       }
 
-      const targetTile = order[targetSlot];
-      flushPendingFeedback();
-      const before = countCorrect();
-      cancelSpring(targetTile);
-      [order[session.startSlot], order[targetSlot]] = [order[targetSlot], order[session.startSlot]];
-      order.forEach((tileNumber, slot) => { tileSlots[tileNumber] = slot; });
-      moves += 1;
-      updateTileAccessibility();
       element.blur();
-      animateTilesToSlots(
-        [session.tileNumber, targetTile],
-        [{ x: session.velocityX * 0.14, y: session.velocityY * 0.14 }, { x: 0, y: 0 }],
-        { before, assisted: false, changedTiles: [session.tileNumber, targetTile] }
-      );
+      swapTiles(session.startSlot, targetSlot, false, [
+        { x: session.velocityX * 0.14, y: session.velocityY * 0.14 },
+        { x: 0, y: 0 }
+      ]);
     }
 
     function handlePointerUp(event) { finishPointer(event); }
 
     function handlePointerCancel(event) { finishPointer(event, true); }
 
-    function helpOneTile() {
-      const targetSlot = order.findIndex((tile, slot) => tile !== slot);
-      if (targetSlot === -1) return;
-      const sourceSlot = order.findIndex(tile => tile === targetSlot);
-      praiseEl.textContent = "小帮手来啦，放好一块。";
-      swapTiles(targetSlot, sourceSlot, true);
-    }
-
-    function startLevel(levelIndex) {
+    function startLevel(levelIndex, restart = false) {
       if (!levels[levelIndex]) return;
+      resetRound();
       currentLevel = levelIndex;
-      order = makeShuffledOrder();
+      const saved = !restart && progress[progressKey()];
+      const resume = Array.isArray(saved?.order) && saved.order.length === TOTAL &&
+        new Set(saved.order).size === TOTAL && saved.order.every(n => Number.isInteger(n) && n >= 0 && n < TOTAL);
+      order = resume ? saved.order.slice() : makeShuffledOrder();
+      usedHint = Boolean(resume && saved.usedHint);
+      placed = new Set(placing && resume && Array.isArray(saved.placed) ? saved.placed.filter(n => order.includes(n)) : []);
       tileSlots = Array(TOTAL);
-      order.forEach((tileNumber, slot) => { tileSlots[tileNumber] = slot; });
+      order.forEach((tileNumber, slot) => { tileSlots[tileNumber] = placing ? tileNumber : slot; });
       selectedTile = null;
       focusedSlot = 0;
-      moves = 0;
-      completionAnnounced = false;
+      moves = resume && Number.isSafeInteger(saved.moves) ? saved.moves : 0;
+      completionAnnounced = countCorrect() === TOTAL;
+      completedLevels = new Set(levels.flatMap((level, i) => progress[progressKey(level)]?.done ? [i] : []));
+      saveProgress();
       pendingFeedback = null;
       pointerSession = null;
-      tileElements.forEach(element => element.classList.remove("pressed", "dragging"));
+      tileElements.forEach(element => element.classList.remove("pressed", "dragging", "correct-flash"));
+      updateSlotGuides();
       setLevelImage();
       praiseEl.textContent = `开始${levels[currentLevel].name}，帮佩奇把图片拼好吧。`;
+      if (placing) praiseEl.textContent = "把下面的拼块放进对应的空格吧！";
+      if (resume) praiseEl.textContent = completionAnnounced ? "拼好啦！可以重玩或去下一张。" : "接着上次的拼图继续吧！";
+      if (campaign) praiseEl.textContent = "第 " + (currentLevel + 1) + " 关 · " + (completionAnnounced ? "已完成" : placing ? "把拼块放进空格吧！" : "交换拼块，拼出整张图吧！");
+      syncBoardSize();
       updateTilePositions(true);
       updateStats();
-      window.requestAnimationFrame(() => {
-        syncBoardSize();
-        updateTilePositions(true);
-        updateTileAccessibility();
-      });
     }
 
     function nextLevel() {
+      if (campaign) {
+        if (countCorrect() === TOTAL && currentLevel < baseLevels.length - 1) startLevel(currentLevel + 1);
+        else showMap();
+        return;
+      }
       if (currentLevel < levels.length - 1) {
         startLevel(currentLevel + 1);
         return;
       }
       if (completedLevels.size === levels.length) {
-        praiseEl.textContent = "所有图片都玩过啦，可以挑喜欢的再玩一次。";
-        throwConfetti();
+        startLevel(0);
       } else {
         const firstUnfinished = levels.findIndex((_, index) => !completedLevels.has(index));
-        startLevel(firstUnfinished === -1 ? 0 : firstUnfinished);
+        startLevel(firstUnfinished === currentLevel || firstUnfinished === -1 ? 0 : firstUnfinished);
       }
     }
 
@@ -1648,35 +1843,29 @@
       return (baseName || `我的图片 ${fallbackNumber}`).slice(0, 18);
     }
 
-    function resizeImageFile(file, fallbackNumber) {
-      return new Promise((resolve, reject) => {
-        if (!file.type.startsWith("image/")) {
-          reject(new Error("not image"));
-          return;
-        }
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("read failed"));
-        reader.onload = () => {
-          const image = new Image();
-          image.onerror = () => reject(new Error("image failed"));
-          image.onload = () => {
-            const maxSide = 1400;
-            const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
-            const width = Math.max(1, Math.round(image.naturalWidth * scale));
-            const height = Math.max(1, Math.round(image.naturalHeight * scale));
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const context = canvas.getContext("2d");
-            context.fillStyle = "#ffffff";
-            context.fillRect(0, 0, width, height);
-            context.drawImage(image, 0, 0, width, height);
-            resolve({ name: makeImportedName(file, fallbackNumber), image: canvas.toDataURL("image/jpeg", 0.86), imported: true });
-          };
-          image.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
+    async function resizeImageFile(file, fallbackNumber) {
+      const image = new Image();
+      image.src = URL.createObjectURL(file);
+      try {
+        await image.decode();
+        const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.86));
+        if (!blob) throw new Error("图片压缩失败");
+        return { name: makeImportedName(file, fallbackNumber), blob };
+      } finally {
+        URL.revokeObjectURL(image.src);
+      }
+    }
+
+    function setImageBusy(busy) {
+      importBtn.disabled = deleteImportedBtn.disabled = clearImportedBtn.disabled = busy;
     }
 
     async function importImages(files) {
@@ -1685,7 +1874,8 @@
         importNoteEl.textContent = "没有选到图片文件。";
         return;
       }
-      importBtn.disabled = true;
+      setImageBusy(true);
+      imageImportEl.value = "";
       importNoteEl.textContent = "正在导入图片…";
       const importedStart = importedLevels.length;
       const nextLevels = [];
@@ -1697,53 +1887,54 @@
         }
       }
       if (nextLevels.length === 0) {
-        importBtn.disabled = false;
+        setImageBusy(false);
         importNoteEl.textContent = "这些图片暂时无法导入。";
         return;
       }
-      importedLevels = [...importedLevels, ...nextLevels];
-      refreshLevels();
       try {
-        saveImportedLevels();
-        importNoteEl.textContent = `已导入 ${nextLevels.length} 张图片，已保存到这台设备。`;
+        await imageTransaction("readwrite", store => nextLevels.forEach(record => {
+          const request = store.add(record);
+          request.onsuccess = () => { record.id = request.result; };
+        }));
+        importedLevels.push(...nextLevels.map(loadImage));
+        refreshLevels();
+        const skipped = imageFiles.length - nextLevels.length;
+        importNoteEl.textContent = `已保存 ${nextLevels.length} 张图片。` + (skipped ? `${skipped} 张无法读取。` : "");
+        campaign = false;
+        startLevel(baseLevels.length + importedStart);
       } catch {
-        importNoteEl.textContent = `已加入 ${nextLevels.length} 张图片，但本机空间不足，刷新后可能会消失。`;
+        importNoteEl.textContent = "图片未保存，请检查设备空间后重试。";
+      } finally {
+        setImageBusy(false);
       }
-      imageImportEl.value = "";
-      importBtn.disabled = false;
-      startLevel(baseLevels.length + importedStart);
     }
 
-    function deleteCurrentImportedLevel() {
-      if (!isImportedLevel()) return;
-      const level = levels[currentLevel];
-      if (!window.confirm(`删除“${level.name}”？这只会删除这台设备上的导入图片。`)) return;
-      const deletedIndex = currentLevel;
-      importedLevels.splice(deletedIndex - baseLevels.length, 1);
-      refreshLevels();
-      shiftCompletedAfterDelete(deletedIndex);
+    async function removeImages(all) {
+      if (!importedLevels.length || (!all && !isImportedLevel())) return;
+      const selected = levels[currentLevel];
+      const removed = all ? importedLevels : [selected];
+      if (!window.confirm(all ? `清空 ${removed.length} 张导入图片？内置图片会保留。` : `删除“${selected.name}”？`)) return;
+      setImageBusy(true);
       try {
-        saveImportedLevels();
-        importNoteEl.textContent = `已删除“${level.name}”。`;
+        await imageTransaction("readwrite", store => all ? store.clear() : store.delete(selected.id));
+        const active = levels[currentLevel];
+        for (const level of removed) {
+          URL.revokeObjectURL(level.image);
+          for (const size of [2, 3, 4]) {
+            delete progress[size + ":user-" + level.id];
+            delete progress["place:" + size + ":user-" + level.id];
+          }
+        }
+        importedLevels = all ? [] : importedLevels.filter(level => level !== selected);
+        refreshLevels();
+        const index = levels.indexOf(active);
+        startLevel(index >= 0 ? index : Math.min(currentLevel, levels.length - 1));
+        importNoteEl.textContent = all ? "已清空所有导入图片。" : "图片已删除。";
       } catch {
-        importNoteEl.textContent = "已删除，但本机保存状态可能未更新。";
+        importNoteEl.textContent = "删除失败，请重试。";
+      } finally {
+        setImageBusy(false);
       }
-      startLevel(Math.min(deletedIndex, levels.length - 1));
-    }
-
-    function clearImportedLevels() {
-      if (importedLevels.length === 0) return;
-      if (!window.confirm(`清空 ${importedLevels.length} 张导入图片？内置图片会保留。`)) return;
-      importedLevels = [];
-      refreshLevels();
-      keepOnlyBuiltInCompleted();
-      try {
-        saveImportedLevels();
-        importNoteEl.textContent = "已清空所有导入图片。";
-      } catch {
-        importNoteEl.textContent = "已清空，但本机保存状态可能未更新。";
-      }
-      startLevel(Math.min(currentLevel, baseLevels.length - 1));
     }
 
     function openReferenceDialog() {
@@ -1762,9 +1953,51 @@
       previewTrigger.focus();
     }
 
-    function updateImportMessage() {
-      if (storageWarning) importNoteEl.textContent = "暂时无法读取本机图片，仍可以继续玩内置关卡。";
+    function setDifficulty(size) {
+      SIZE = size;
+      TOTAL = size * size;
+      createBoard();
     }
+
+    document.getElementById("difficulty").addEventListener("click", event => {
+      const size = Number(event.target.closest("button")?.dataset.size);
+      if (![2, 3, 4].includes(size) || size === SIZE) return;
+      setDifficulty(size);
+      campaign = false;
+      startLevel(currentLevel);
+    });
+    lockOption.addEventListener("change", () => {
+      selectedTile = null;
+      updateTileAccessibility();
+      saveProgress();
+    });
+
+    const fullBtn = document.getElementById("fullBtn");
+    function setFocusMode(enabled) {
+      document.body.classList.toggle("focus", enabled);
+      fullBtn.setAttribute("aria-pressed", String(enabled));
+      fullBtn.textContent = enabled ? "退出全屏" : "全屏";
+      window.scrollTo(0, 0);
+    }
+
+    fullBtn.addEventListener("click", async () => {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.body.classList.contains("focus")) {
+        setFocusMode(false);
+      } else {
+        setFocusMode(true);
+        try {
+          await document.documentElement.requestFullscreen?.();
+        } catch {
+          // Keep the compact layout in browsers without native fullscreen.
+        }
+      }
+    });
+    document.addEventListener("fullscreenchange", () => setFocusMode(Boolean(document.fullscreenElement)));
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.body.classList.contains("focus") && !document.querySelector("dialog[open]") && !document.fullscreenElement) setFocusMode(false);
+    });
 
     soundBtn.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
@@ -1772,7 +2005,7 @@
       updateSoundButton();
       if (soundEnabled) playTone("good");
     });
-    shuffleBtn.addEventListener("click", () => startLevel(currentLevel));
+    shuffleBtn.addEventListener("click", () => startLevel(currentLevel, true));
     nextBtn.addEventListener("click", nextLevel);
     helpBtn.addEventListener("click", helpOneTile);
     openLevelsBtn.addEventListener("click", () => {
@@ -1786,8 +2019,8 @@
     });
     importBtn.addEventListener("click", () => imageImportEl.click());
     imageImportEl.addEventListener("change", event => importImages(event.target.files));
-    deleteImportedBtn.addEventListener("click", deleteCurrentImportedLevel);
-    clearImportedBtn.addEventListener("click", clearImportedLevels);
+    deleteImportedBtn.addEventListener("click", () => removeImages(false));
+    clearImportedBtn.addEventListener("click", () => removeImages(true));
     window.addEventListener("pointerup", handlePointerUp);
     window.addEventListener("pointercancel", handlePointerCancel);
     window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change", event => {
@@ -1801,17 +2034,42 @@
           motion.y = target.y;
           updateMotionStyle(tileNumber);
         });
-        throwConfetti();
+        flushPendingFeedback();
       }
     });
 
-    createBoard();
-    updateSoundButton();
-    startLevel(0);
-    updateImportMessage();
+    async function initialize() {
+      const main = document.querySelector("main");
+      main.inert = true;
+      try {
+        await loadImportedLevels();
+      } catch {
+        importNoteEl.textContent = "本机图片库暂时不可用，可以继续玩内置关卡。";
+        setImageBusy(true);
+      }
+      let state;
+      try {
+        state = JSON.parse(localStorage.getItem(progressStorage));
+      } catch {
+        document.getElementById("saveWarning").textContent = "暂时无法读取上次的进度。";
+      }
+      if (state?.progress && typeof state.progress === "object") progress = state.progress;
+      placing = state?.placing === true;
+      campaign = state?.campaign === true;
+      numbersOption.checked = state?.showNumbers !== false;
+      backgrounds = state?.backgrounds || {};
+      lockOption.checked = state?.lock !== false;
+      setDifficulty([2, 3, 4].includes(state?.size) ? state.size : 3);
+      updateSoundButton();
+      startLevel(Math.max(0, levels.findIndex(level => progressKey(level) === state?.key)));
+      if ("ResizeObserver" in window) new ResizeObserver(syncBoardSize).observe(board);
+      else window.addEventListener("resize", syncBoardSize);
+      main.inert = false;
+    }
+    initialize();
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(error => console.warn("离线缓存注册失败", error)));
     }
   </script>
 </body>

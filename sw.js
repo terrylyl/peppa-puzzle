@@ -1,7 +1,9 @@
-const CACHE_NAME = "peppa-puzzle-v17";
+const CACHE_NAME = "peppa-puzzle-v20";
 const ASSETS = [
   "./",
   "index.html",
+  "play.css",
+  "play.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -29,7 +31,7 @@ self.addEventListener("activate", event => {
     caches.keys()
       .then(keys => Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key => /^peppa-puzzle-v[0-9]+$/.test(key) && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -39,15 +41,14 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
+  const url = new URL(event.request.url);
+  if (!url.href.startsWith(self.registration.scope)) return;
+  url.search = "";
+  if (!ASSETS.some(path => new URL(path, self.registration.scope).href === url.href)) return;
 
-      return fetch(event.request).then(response => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        return response;
-      });
-    })
+  event.respondWith(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.match(url.href))
+      .then(cached => cached || fetch(event.request))
   );
 });

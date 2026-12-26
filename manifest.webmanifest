@@ -1,7 +1,7 @@
 {
   "name": "佩奇拼图",
   "short_name": "佩奇拼图",
-  "description": "适合小朋友玩的 3x3 佩奇拼图关卡游戏。",
+  "description": "适合小朋友玩的 多难度 佩奇拼图关卡游戏。",
   "lang": "zh-CN",
   "start_url": ".",
   "scope": ".",
